@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="일반 비현업 공무원용 초과근무수당 계산기" />
+  <title>공직 초과근무수당 계산기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__inner">
+      <div>
+        <p class="eyebrow">PUBLIC SERVICE OVERTIME</p>
+        <h1>공직 초과근무수당 계산기</h1>
+        <p class="hero__description">
+          일반 비현업 공무원의 평일 1시간 공제, 일·월 상한 및 월 단위 절사를 반영합니다.
+        </p>
+      </div>
+      <div class="hero__badge">오프라인 사용 가능</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="notice" aria-label="주의사항">
+      <strong>계산 전 확인</strong>
+      <span>
+        실제 지급액은 소속기관의 초과근무명령, 출퇴근 기록, 정액분 지급요건,
+        휴게시간 공제 및 급여담당자의 확정 단가에 따라 달라질 수 있습니다.
+      </span>
+    </section>
+
+    <section class="grid grid--top">
+      <article class="card">
+        <div class="card__header">
+          <div>
+            <span class="step">01</span>
+            <h2>수당 단가</h2>
+          </div>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="단가 입력 방식">
+          <button type="button" class="segmented__button is-active" data-rate-mode="direct">
+            시간당 단가 직접 입력
+          </button>
+          <button type="button" class="segmented__button" data-rate-mode="formula">
+            기준봉급액으로 계산
+          </button>
+        </div>
+
+        <div id="directRatePanel" class="panel">
+          <label class="field">
+            <span>시간외근무수당 단가</span>
+            <div class="input-with-unit">
+              <input id="hourlyRate" type="number" min="0" step="1" value="0" inputmode="numeric" />
+              <span>원/시간</span>
+            </div>
+          </label>
+          <p class="help">급여담당자가 안내한 해당 연도·직급 단가를 입력하는 방식이 가장 정확합니다.</p>
+        </div>
+
+        <div id="formulaRatePanel" class="panel is-hidden">
+          <div class="field-row">
+            <label class="field">
+              <span>기준호봉 봉급액</span>
+              <div class="input-with-unit">
+                <input id="referenceSalary" type="number" min="0" step="1" value="0" inputmode="numeric" />
+                <span>원</span>
+              </div>
+            </label>
+            <label class="field">
+              <span>봉급 적용률</span>
+              <select id="salaryRatio">
+                <option value="0.55">55%</option>
+                <option value="0.60">60%</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>원 단위 처리</span>
+            <select id="rateRounding">
+              <option value="round">반올림</option>
+              <option value="floor">버림</option>
+              <option value="ceil">올림</option>
+            </select>
+          </label>
+
+          <div class="formula-box">
+            <code>(기준봉급액 × 적용률) ÷ 209 × 150%</code>
+            <strong id="calculatedRate">0원/시간</strong>
+          </div>
+          <p class="help">자동 계산값은 확인용입니다. 실제 지급에는 기관의 확정 단가표를 우선 적용하세요.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__header">
+          <div>
+            <span class="step">02</span>
+            <h2>지급 기준</h2>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>정액분 적용시간</span>
+            <div class="input-with-unit">
+              <input id="fixedHours" type="number" min="0" step="1" value="10" inputmode="numeric" />
+              <span>시간</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>월 변동분 상한</span>
+            <div class="input-with-unit">
+              <input id="monthlyCap" type="number" min="0" step="1" value="57" inputmode="numeric" />
+              <span>시간</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>일일 명령 상한</span>
+            <div class="input-with-unit">
+              <input id="dailyCap" type="number" min="0" step="0.5" value="4" inputmode="decimal" />
+              <span>시간</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>월 절사 방식</span>
+            <select id="monthlyRounding">
+              <option value="floor">1시간 미만 버림</option>
+              <option value="none">분 단위 그대로 계산</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="check-row">
+          <input id="useCapException" type="checkbox" />
+          <span>
+            재난·현업 등 상한 예외로 계산
+            <small>일 4시간·월 57시간 상한을 적용하지 않습니다. 평일 1시간 공제는 별도 설정에 따릅니다.</small>
+          </span>
+        </label>
+
+        <label class="check-row">
+          <input id="applyWeekdayDeduction" type="checkbox" checked />
+          <span>
+            평일 근무에서 1시간 공제
+            <small>토요일과 공휴일에는 자동 공제하지 않습니다.</small>
+          </span>
+        </label>
+      </article>
+    </section>
+
+    <section class="card card--entries">
+      <div class="card__header card__header--split">
+        <div>
+          <span class="step">03</span>
+          <h2>초과근무 내역</h2>
+        </div>
+        <div class="toolbar">
+          <button type="button" id="addRowButton" class="button button--primary">+ 내역 추가</button>
+          <button type="button" id="sampleButton" class="button">예시 입력</button>
+          <button type="button" id="clearButton" class="button button--danger">전체 삭제</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>날짜</th>
+              <th>구분</th>
+              <th>승인시간</th>
+              <th>실제시간</th>
+              <th>추가 공제</th>
+              <th>인정시간</th>
+              <th>예상금액</th>
+              <th class="cell-center">삭제</th>
+            </tr>
+          </thead>
+          <tbody id="entryBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-help">
+        <span>승인시간과 실제시간 중 더 짧은 시간을 기준으로 계산합니다.</span>
+        <span>하루 총 초과근무가 1시간 미만이면 인정시간은 0분입니다.</span>
+      </div>
+    </section>
+
+    <section class="result-grid">
+      <article class="result-card result-card--main">
+        <p>예상 총 지급액</p>
+        <strong id="totalPayment">0원</strong>
+        <span id="paymentSummary">단가를 입력하면 예상 지급액이 표시됩니다.</span>
+      </article>
+
+      <article class="result-card">
+        <p>실적 인정시간</p>
+        <strong id="variableHoursResult">0시간</strong>
+        <span id="variableMinutesDetail">월 합산 0분</span>
+      </article>
+
+      <article class="result-card">
+        <p>정액분</p>
+        <strong id="fixedPayment">0원</strong>
+        <span id="fixedHoursDetail">10시간 적용</span>
+      </article>
+
+      <article class="result-card">
+        <p>상한 초과 제외</p>
+        <strong id="excludedHours">0시간</strong>
+        <span>일·월 상한 적용 결과</span>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="card__header card__header--split">
+        <div>
+          <span class="step">04</span>
+          <h2>계산 결과 상세</h2>
+        </div>
+        <div class="toolbar">
+          <button type="button" id="saveButton" class="button">브라우저에 저장</button>
+          <button type="button" id="exportButton" class="button">CSV 내려받기</button>
+          <button type="button" id="printButton" class="button">인쇄</button>
+        </div>
+      </div>
+
+      <div class="breakdown" id="breakdown">
+        <div>
+          <span>적용 시간당 단가</span>
+          <strong id="breakdownRate">0원</strong>
+        </div>
+        <div>
+          <span>월 합산 인정시간</span>
+          <strong id="breakdownRawHours">0시간 0분</strong>
+        </div>
+        <div>
+          <span>지급 실적시간</span>
+          <strong id="breakdownPaidHours">0시간</strong>
+        </div>
+        <div>
+          <span>변동분 수당</span>
+          <strong id="variablePayment">0원</strong>
+        </div>
+        <div>
+          <span>정액분 수당</span>
+          <strong id="breakdownFixedPayment">0원</strong>
+        </div>
+        <div class="breakdown__total">
+          <span>합계</span>
+          <strong id="breakdownTotal">0원</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="legal-note">
+      <h2>계산에 반영된 기본 원칙</h2>
+      <ul>
+        <li>일반 비현업 공무원은 평일 초과근무시간에서 1시간을 공제합니다.</li>
+        <li>토요일·공휴일은 1시간 공제를 적용하지 않습니다.</li>
+        <li>하루 초과근무가 1시간 미만이면 해당 일은 합산하지 않습니다.</li>
+        <li>기본 상한은 1일 4시간, 월 57시간이며 재난·현업 등은 예외가 있을 수 있습니다.</li>
+        <li>월별 인정시간을 분 단위로 합산한 뒤 1시간 미만을 버리는 방식을 기본값으로 사용합니다.</li>
+      </ul>
+    </section>
+  </main>
+
+  <template id="entryRowTemplate">
+    <tr>
+      <td><input class="entry-date" type="date" /></td>
+      <td>
+        <select class="entry-type">
+          <option value="weekday">평일</option>
+          <option value="weekend">토요일</option>
+          <option value="holiday">공휴일</option>
+        </select>
+      </td>
+      <td>
+        <div class="time-input">
+          <input class="approved-hour" type="number" min="0" step="1" value="0" aria-label="승인시간 시" />
+          <span>시간</span>
+          <input class="approved-minute" type="number" min="0" max="59" step="1" value="0" aria-label="승인시간 분" />
+          <span>분</span>
+        </div>
+      </td>
+      <td>
+        <div class="time-input">
+          <input class="actual-hour" type="number" min="0" step="1" value="0" aria-label="실제시간 시" />
+          <span>시간</span>
+          <input class="actual-minute" type="number" min="0" max="59" step="1" value="0" aria-label="실제시간 분" />
+          <span>분</span>
+        </div>
+      </td>
+      <td>
+        <div class="time-input time-input--compact">
+          <input class="extra-deduction" type="number" min="0" step="1" value="0" aria-label="추가 공제 분" />
+          <span>분</span>
+        </div>
+      </td>
+      <td><strong class="recognized-time">0분</strong></td>
+      <td><strong class="row-payment">0원</strong></td>
+      <td class="cell-center">
+        <button type="button" class="icon-button delete-row" aria-label="내역 삭제">×</button>
+      </td>
+    </tr>
+  </template>
+
+  <footer>
+    <p>공직 초과근무수당 계산기 · 개인 확인용</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
